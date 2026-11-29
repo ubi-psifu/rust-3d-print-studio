@@ -1,5 +1,9 @@
 # 0.24.0 · Ausgewählte CAD-Körper als STEP exportieren
 
+## 0.25.0 · Vollquader als STEP
+
+Quader exportieren sechs ebene Außenflächen. Das geneigte Referenzmodell misst 24 × 16 × 19 mm. Allgemeine Profilextrusionen und STEP-Import sind offen.
+
 Öffne **examples/modelle/STEP-Auswahl.r3dp**. Klicke im Objektbaum auf das Rohr und mit **Umschalt + Klick** auf den Bohrquader. Wähle **Datei → CAD-Körper als STEP exportieren … → Nur Auswahl (2 Objekte)**. Gib einen Pfad mit der Endung **.step** oder **.stp** an und bestätige. Die exportierten Körper behalten ihre Namen und Plattenkoordinaten. Der unmarkierte Quader bleibt im Projekt. **Gesamte Platte** ist beim Öffnen des Dialogs voreingestellt.
 
 # 0.23.0 · Druckplatte als STEP exportieren

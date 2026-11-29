@@ -1,5 +1,9 @@
 # Entwicklungsstand
 
+## 0.25.0 · Vollquader als STEP
+
+Quader exportieren sechs ebene Außenflächen. Das geneigte Referenzmodell misst 24 × 16 × 19 mm. Allgemeine Profilextrusionen und STEP-Import sind offen.
+
 ## STEP-Auswahlexport · 0.24.0
 
 Der Exportdialog bietet die gesamte Platte und die aktuelle Auswahl mit Objektanzahl an. Die Abnahme prüft Rohr und Bohrquader neben einem für STEP ungeeigneten Quader. Einschränkungen bestehen bei den unterstützten Körperarten und dem allgemeinen STEP-Import. Als Nächstes folgt der einfache Quader. Prüfergebnisse siehe Release Notes.
@@ -148,3 +152,5 @@ Der Wandhaken ist als Generator, frei editierbarer Feature-Baum, binäre STL und
 | Dateien/Plattform | R3DP v1 lesen und v2 schreiben, STL binär, OBJ und 3MF exportieren, Windows-EXE und Installer gebaut, Linux-Fenster geprüft | STEP, Liste zuletzt geöffneter Projekte, native Windows-/macOS-Abnahme und Lastprüfung offen. |
 
 Grenzen pro Projekt sind 2 MiB, 128 Körper und 64 Undo-Schritte. Pro Feature-Baum gelten 128 Auswertungsknoten und 24 Verschachtelungsebenen. Die gespeicherten CAD-Parameter bleiben mit f64 erhalten. Tessellierte Kantenrundungen, Senkungen und Kreisquerschnitte sind segmentabhängig. Die begrenzte Selbstschnittprüfung kann bei sehr aufwendigen Netzen einen Prüfaufwandfehler melden. Neue Objekte und Boolesche können während der ersten Berechnung die Oberfläche kurz anhalten.
+
+Lokale Abnahme 0.25.0: Formatierung, Cargo check, Clippy mit Warnungen als Fehler, 79 Tests und Linux-Release-Build bestanden. Open CASCADE bestätigte vor und nach erneutem Schreiben einen geschlossenen gültigen Vollquader mit sechs Ebenen, den Sollmaßen, der Sollposition und 7 296 mm³ Volumen. Der Bohrquader bestand seinen Rundlauf ebenfalls.

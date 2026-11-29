@@ -16,7 +16,7 @@ fn step_rejects_unsupported_models_without_replacing_the_target() {
     p.objects[0].size.y = 15.;
     assert!(save(&target, &p, Output::StepCylinder, true).is_err());
     p.objects[0].size.y = 14.;
-    p.objects.push(Object::new(Shape::Box, glam::DVec3::ZERO));
+    p.objects.push(Object::new(Shape::Cone, glam::DVec3::ZERO));
     assert!(save(&target, &p, Output::StepCylinder, true).is_err());
     p.objects.remove(0);
     assert!(save(&target, &p, Output::StepCylinder, true).is_err());
@@ -94,4 +94,25 @@ fn selection_keeps_project_numbers_and_skips_an_unsupported_neighbor() {
         assert!(save_step_selection(&target, &p, indices, true).is_err());
         assert_eq!(original, std::fs::read_to_string(&target).unwrap());
     }
+}
+
+#[test]
+fn plain_box_exports_six_planes_and_no_inner_loop() {
+    use rust_3d_print_studio::cad::Feature;
+    let mut p = load(Path::new("examples/modelle/Referenzquader.r3dp")).unwrap();
+    let obj = &mut p.objects[0];
+    obj.feature = Some(Feature::Primitive {
+        shape: Shape::Box,
+        size: obj.size,
+        bore: 8.,
+    });
+    obj.rebuild().unwrap();
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("Quader.step");
+    save(&path, &p, Output::StepCylinder, false).unwrap();
+    let step = std::fs::read_to_string(path).unwrap();
+    assert_eq!(step.matches("PLANE(").count(), 6);
+    assert_eq!(step.matches("EDGE_CURVE(").count(), 12);
+    assert_eq!(step.matches("VERTEX_POINT(").count(), 8);
+    assert!(!step.contains("CYLINDRICAL_SURFACE"));
 }
