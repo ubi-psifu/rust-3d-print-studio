@@ -112,6 +112,8 @@ Vorlagen dienen ausschließlich als Quelle der **globalen Einstellungen**, einsc
 
 ## Druckplatte belegen
 
+Öffne **examples/modelle/Teilbelegung.r3dp**. Markiere rechts **Einsatz A** und mit **Umschalt + Klick** auch **Einsatz B**. Wähle links unter **Auswahl** den **Abstand** und klicke auf **Auswahl anordnen**. Das Studio senkt beide Einsätze auf die Platte ab und sucht für jeden einzeln einen freien Platz. Grundplatte und Steg behalten ihre Lage. **Strg + Z** nimmt die gesamte Anordnung zurück. Findet die Suche keinen Platz für alle markierten Teile, bleibt die Belegung erhalten.
+
 Links **Auswahl** öffnen. **Draufsicht** passt die ganze Platte ins Fenster. Zum Verschieben einen Körper mit der linken Maustaste greifen und ziehen. Die Höhe bleibt erhalten. Für die genaue Positionierung **Am Raster einrasten** einschalten. Ein Zug in einer nahezu waagerechten Kameraansicht lässt sich über **Draufsicht** fortsetzen.
 
 | Gewünschte Aktion | Bedienung |

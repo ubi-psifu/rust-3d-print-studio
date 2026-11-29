@@ -115,9 +115,38 @@ pub fn copy_offsets(
     result
 }
 pub fn arrange(printer: &Printer, objects: &[Object], gap: f64) -> Option<Vec<DVec3>> {
+    arrange_selected(
+        printer,
+        objects,
+        gap,
+        &(0..objects.len()).collect::<Vec<_>>(),
+    )
+}
+
+/// Liefert je Objekt einen Versatz. Unmarkierte Körper belegen ihre bisherige Fläche.
+pub fn arrange_selected(
+    printer: &Printer,
+    objects: &[Object],
+    gap: f64,
+    selected: &[usize],
+) -> Option<Vec<DVec3>> {
+    let mut moving = vec![false; objects.len()];
+    for &i in selected {
+        *moving.get_mut(i)? = true;
+    }
     let mut plate = Plate::new(printer, gap);
     let bounds: Vec<_> = objects.iter().map(|o| o.mesh().bounds()).collect();
-    let mut order: Vec<_> = (0..objects.len()).collect();
+    let mut order = Vec::new();
+    for (i, &(lo, hi)) in bounds.iter().enumerate() {
+        if moving[i] {
+            order.push(i);
+        } else {
+            plate.occupy(Footprint {
+                lo: lo.truncate(),
+                hi: hi.truncate(),
+            });
+        }
+    }
     order.sort_by(|&i, &j| {
         let span = |k: usize| {
             let d = bounds[k].1 - bounds[k].0;
