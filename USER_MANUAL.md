@@ -112,6 +112,8 @@ Vorlagen dienen ausschließlich als Quelle der **globalen Einstellungen**, einsc
 
 ## Druckplatte belegen
 
+**90°-Drehung erlauben** gilt für **Auswahl anordnen** und **Alle anordnen**. Das Studio versucht für jedes Teil zuerst seine bisherige Ausrichtung. Findet es keinen Platz, probiert es eine Vierteldrehung um die senkrechte Plattenachse. Die Neigung zur Druckplatte bleibt erhalten. Zum Ausprobieren öffne **Schmale-Restflaeche.r3dp**, markiere die **Geneigte Leiste**, lasse 3 mm Abstand, aktiviere die Drehung und wähle **Auswahl anordnen**. Die Leiste passt dann rechts neben die Grundplatte.
+
 Öffne **examples/modelle/Teilbelegung.r3dp**. Markiere rechts **Abstandhalter** und mit **Umschalt + Klick** auch **Deckel**. Wähle links unter **Auswahl** den **Abstand** und klicke auf **Auswahl anordnen**. Das Studio senkt beide Einsätze auf die Platte ab und sucht für jeden einzeln einen freien Platz. Grundplatte und Steg behalten ihre Lage. **Strg + Z** nimmt die gesamte Anordnung zurück. Findet die Suche keinen Platz für alle markierten Teile, bleibt die Belegung erhalten.
 
 Links **Auswahl** öffnen. **Draufsicht** passt die ganze Platte ins Fenster. Zum Verschieben einen Körper mit der linken Maustaste greifen und ziehen. Die Höhe bleibt erhalten. Für die genaue Positionierung **Am Raster einrasten** einschalten. Ein Zug in einer nahezu waagerechten Kameraansicht lässt sich über **Draufsicht** fortsetzen.

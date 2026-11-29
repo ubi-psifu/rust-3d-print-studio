@@ -142,6 +142,7 @@ pub struct Studio {
     drag: Option<MoveDrag>,
     marquee: Option<(egui::Pos2, Vec<usize>)>,
     gap: f64,
+    allow_plate_turn: bool,
     p: Project,
     tool: usize,
     preview: Option<EditPreview>,
@@ -205,6 +206,7 @@ impl Studio {
             drag: None,
             marquee: None,
             gap: 3.,
+            allow_plate_turn: false,
             pending: None,
             preview: None,
             section_percent: 50,
@@ -452,23 +454,37 @@ impl Studio {
         if self.p.objects.is_empty() {
             return;
         }
-        let planned = if selection_only {
+        let all;
+        let selected = if selection_only {
             if self.selected.is_empty() {
                 self.message = "Zuerst die anzuordnenden Körper auswählen".into();
                 return;
             }
-            plate::arrange_selected(&self.p.printer, &self.p.objects, self.gap, &self.selected)
+            &self.selected
         } else {
-            plate::arrange(&self.p.printer, &self.p.objects, self.gap)
+            all = (0..self.p.objects.len()).collect();
+            &all
         };
-        let Some(offsets) = planned else {
+        let Some(plan) = plate::plan_arrangement(
+            &self.p.printer,
+            &self.p.objects,
+            self.gap,
+            selected,
+            self.allow_plate_turn,
+        ) else {
             self.message = "Anordnung passt mit diesem Abstand nicht auf die Platte".into();
             return;
         };
-        if offsets.iter().any(|d| d.length_squared() > 1e-12) {
+        if plan
+            .iter()
+            .any(|p| p.quarter_turn || p.offset.length_squared() > 1e-12)
+        {
             self.remember();
-            for (o, delta) in self.p.objects.iter_mut().zip(offsets) {
-                o.position += delta;
+            for (o, placement) in self.p.objects.iter_mut().zip(plan) {
+                if placement.quarter_turn {
+                    o.rotation.z = (o.rotation.z + 90.).rem_euclid(360.);
+                }
+                o.position += placement.offset;
             }
             self.refresh_draft();
         }
@@ -1829,6 +1845,8 @@ impl Studio {
                                 .prefix("Abstand ")
                                 .suffix(" mm"),
                         );
+                        ui.checkbox(&mut self.allow_plate_turn, "90°-Drehung erlauben")
+                            .on_hover_text("Falls ein Teil sonst keinen Platz findet, um die senkrechte Plattenachse drehen.");
                         if self.help_button(ui, "Auswahl anordnen", "Druckplatte belegen") {
                             self.arrange_plate(true);
                         }
@@ -2378,6 +2396,37 @@ mod arrange_selection_tests {
         assert_eq!(app.p.objects, before);
         app.undo(true);
         assert_eq!(app.p.objects, stored.objects);
+    }
+
+    #[test]
+    fn narrow_slot_requires_opt_in_and_preserves_tilt_through_save_and_undo() {
+        let mut app = Studio::new(Some("examples/modelle/Schmale-Restflaeche.r3dp".into()));
+        let before = app.p.objects.clone();
+        app.toggle_selection(Some(1), false);
+        app.arrange_plate(true);
+        assert_eq!(app.p.objects, before);
+        assert!(!app.dirty);
+        app.allow_plate_turn = true;
+        app.arrange_plate(true);
+        let fixed = &app.p.objects[0];
+        let insert = &app.p.objects[1];
+        assert_eq!(fixed, &before[0]);
+        assert_eq!(insert.rotation, before[1].rotation + DVec3::Z * 90.);
+        let (lo, hi) = insert.mesh().bounds();
+        assert!((lo.x - fixed.mesh().bounds().1.x - app.gap).abs() < 1e-7);
+        assert!(lo.z.abs() < 1e-7 && app.p.printer.warning(lo, hi).is_none());
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("Restflaeche.r3dp");
+        files::save(&path, &app.p, Output::Project, false).unwrap();
+        let saved = files::load(&path).unwrap();
+        let placed = app.p.objects.clone();
+        assert_eq!(saved.objects[0], placed[0]);
+        assert_eq!(saved.objects[1].rotation, placed[1].rotation);
+        assert!(saved.objects[1].position.distance(placed[1].position) < 1e-9);
+        app.undo(false);
+        assert_eq!(app.p.objects, before);
+        app.undo(true);
+        assert_eq!(app.p.objects, placed);
     }
 
     #[test]
