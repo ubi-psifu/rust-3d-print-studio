@@ -15,7 +15,7 @@
 #{id}013 = DIRECTION('',(0.,0.,1.));
 #{id}014 = DIRECTION('',(1.,0.,-0.));
 #{id}015 = MANIFOLD_SOLID_BREP('',#{id}016);
-#{id}016 = CLOSED_SHELL('',(#{id}017,#{id}057,#{id}088,#{id}123,#{id}147,#{id}175,#{id}187));
+#{id}016 = CLOSED_SHELL('',(#{id}017,#{id}057,#{id}088,#{id}123,#{id}147,#{id}175{wall}));
 #{id}017 = ADVANCED_FACE('',(#{id}018),#{id}052,.F.);
 #{id}018 = FACE_BOUND('',#{id}019,.F.);
 #{id}019 = EDGE_LOOP('',(#{id}020,#{id}030,#{id}038,#{id}046));
@@ -87,7 +87,7 @@
 #{id}085 = CARTESIAN_POINT('',{bottom_left_front});
 #{id}086 = DIRECTION('',{y_axis});
 #{id}087 = DIRECTION('',{z_axis});
-#{id}088 = ADVANCED_FACE('',(#{id}089,#{id}107),#{id}118,.T.);
+#{id}088 = ADVANCED_FACE('',(#{id}089{top_hole}),#{id}118,.T.);
 #{id}089 = FACE_BOUND('',#{id}090,.T.);
 #{id}090 = EDGE_LOOP('',(#{id}091,#{id}092,#{id}093,#{id}101));
 #{id}091 = ORIENTED_EDGE('',*,*,#{id}047,.F.);
@@ -106,17 +106,6 @@
 #{id}104 = CARTESIAN_POINT('',{top_left_back});
 #{id}105 = VECTOR('',#{id}106,1.);
 #{id}106 = DIRECTION('',{x_axis});
-#{id}107 = FACE_BOUND('',#{id}108,.T.);
-#{id}108 = EDGE_LOOP('',(#{id}109));
-#{id}109 = ORIENTED_EDGE('',*,*,#{id}110,.F.);
-#{id}110 = EDGE_CURVE('',#{id}111,#{id}111,#{id}113,.T.);
-#{id}111 = VERTEX_POINT('',#{id}112);
-#{id}112 = CARTESIAN_POINT('',{top_seam});
-#{id}113 = CIRCLE('',#{id}114,{radius});
-#{id}114 = AXIS2_PLACEMENT_3D('',#{id}115,#{id}116,#{id}117);
-#{id}115 = CARTESIAN_POINT('',{top_center});
-#{id}116 = DIRECTION('',{z_axis});
-#{id}117 = DIRECTION('',{x_axis});
 #{id}118 = PLANE('',#{id}119);
 #{id}119 = AXIS2_PLACEMENT_3D('',#{id}120,#{id}121,#{id}122);
 #{id}120 = CARTESIAN_POINT('',{top_left_front});
@@ -146,7 +135,7 @@
 #{id}144 = CARTESIAN_POINT('',{bottom_left_back});
 #{id}145 = DIRECTION('',{y_axis});
 #{id}146 = DIRECTION('',{z_axis});
-#{id}147 = ADVANCED_FACE('',(#{id}148,#{id}159),#{id}170,.F.);
+#{id}147 = ADVANCED_FACE('',(#{id}148{bottom_hole}),#{id}170,.F.);
 #{id}148 = FACE_BOUND('',#{id}149,.F.);
 #{id}149 = EDGE_LOOP('',(#{id}150,#{id}151,#{id}152,#{id}158));
 #{id}150 = ORIENTED_EDGE('',*,*,#{id}031,.F.);
@@ -158,17 +147,6 @@
 #{id}156 = VECTOR('',#{id}157,1.);
 #{id}157 = DIRECTION('',{y_axis});
 #{id}158 = ORIENTED_EDGE('',*,*,#{id}127,.F.);
-#{id}159 = FACE_BOUND('',#{id}160,.F.);
-#{id}160 = EDGE_LOOP('',(#{id}161));
-#{id}161 = ORIENTED_EDGE('',*,*,#{id}162,.F.);
-#{id}162 = EDGE_CURVE('',#{id}163,#{id}163,#{id}165,.T.);
-#{id}163 = VERTEX_POINT('',#{id}164);
-#{id}164 = CARTESIAN_POINT('',{bottom_seam});
-#{id}165 = CIRCLE('',#{id}166,{radius});
-#{id}166 = AXIS2_PLACEMENT_3D('',#{id}167,#{id}168,#{id}169);
-#{id}167 = CARTESIAN_POINT('',{bottom_center});
-#{id}168 = DIRECTION('',{z_axis});
-#{id}169 = DIRECTION('',{x_axis});
 #{id}170 = PLANE('',#{id}171);
 #{id}171 = AXIS2_PLACEMENT_3D('',#{id}172,#{id}173,#{id}174);
 #{id}172 = CARTESIAN_POINT('',{bottom_left_front});
@@ -186,23 +164,6 @@
 #{id}184 = CARTESIAN_POINT('',{bottom_right_front});
 #{id}185 = DIRECTION('',{x_axis});
 #{id}186 = DIRECTION('',{z_axis});
-#{id}187 = ADVANCED_FACE('',(#{id}188),#{id}199,.F.);
-#{id}188 = FACE_BOUND('',#{id}189,.F.);
-#{id}189 = EDGE_LOOP('',(#{id}190,#{id}191,#{id}197,#{id}198));
-#{id}190 = ORIENTED_EDGE('',*,*,#{id}110,.F.);
-#{id}191 = ORIENTED_EDGE('',*,*,#{id}192,.F.);
-#{id}192 = EDGE_CURVE('',#{id}163,#{id}111,#{id}193,.T.);
-#{id}193 = LINE('',#{id}194,#{id}195);
-#{id}194 = CARTESIAN_POINT('',{bottom_seam});
-#{id}195 = VECTOR('',#{id}196,1.);
-#{id}196 = DIRECTION('',{z_axis});
-#{id}197 = ORIENTED_EDGE('',*,*,#{id}162,.T.);
-#{id}198 = ORIENTED_EDGE('',*,*,#{id}192,.T.);
-#{id}199 = CYLINDRICAL_SURFACE('',#{id}200,{radius});
-#{id}200 = AXIS2_PLACEMENT_3D('',#{id}201,#{id}202,#{id}203);
-#{id}201 = CARTESIAN_POINT('',{bottom_center});
-#{id}202 = DIRECTION('',{z_axis});
-#{id}203 = DIRECTION('',{x_axis});
 #{id}204 = ( GEOMETRIC_REPRESENTATION_CONTEXT(3)
 GLOBAL_UNCERTAINTY_ASSIGNED_CONTEXT((#{id}208)) GLOBAL_UNIT_ASSIGNED_CONTEXT
 ((#{id}205,#{id}206,#{id}207)) REPRESENTATION_CONTEXT('Context',
@@ -213,3 +174,4 @@ GLOBAL_UNCERTAINTY_ASSIGNED_CONTEXT((#{id}208)) GLOBAL_UNIT_ASSIGNED_CONTEXT
 #{id}208 = UNCERTAINTY_MEASURE_WITH_UNIT(LENGTH_MEASURE(1.E-07),#{id}205,
   'distance_accuracy_value','confusion accuracy');
 #{id}209 = PRODUCT_RELATED_PRODUCT_CATEGORY('part',$,(#{id}007));
+{interior}

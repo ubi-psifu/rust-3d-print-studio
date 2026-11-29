@@ -34,8 +34,8 @@
   },
   "objects": [
     {
-      "name": "Quader außerhalb der Auswahl",
-      "shape": "Box",
+      "name": "Kegel außerhalb der Auswahl",
+      "shape": "Cone",
       "size": [
         14,
         14,

@@ -1,4 +1,4 @@
-//! Analytischer STEP-AP214-Export für Vollzylinder, konzentrische Rohre und Bohrquader.
+//! Analytischer STEP-AP214-Export für Vollzylinder, konzentrische Rohre, Quader und Bohrquader.
 use crate::{
     cad::Feature,
     geometry::{Object, Shape},
@@ -97,20 +97,31 @@ fn write_object(mut out: impl Write, object: &Object, id: usize) -> io::Result<(
             ))
         }
     };
-    if !matches!(shape, Shape::Cylinder | Shape::Tube | Shape::BoredBox) {
+    if !matches!(
+        shape,
+        Shape::Cylinder | Shape::Tube | Shape::Box | Shape::BoredBox
+    ) {
         return Err(io::Error::other(
-            "Für STEP einen Kreiszylinder, ein gerades Rohr oder einen Bohrquader verwenden.",
+            "Für STEP einen Kreiszylinder, ein gerades Rohr, einen Quader oder einen Bohrquader verwenden.",
         ));
     }
-    if shape != Shape::BoredBox && size.x != size.y {
+    if matches!(shape, Shape::Tube | Shape::Cylinder) && size.x != size.y {
         return Err(io::Error::other(
             "Für einen Kreiszylinder müssen X- und Y-Durchmesser übereinstimmen.",
         ));
     }
     let r = object.rotation * (std::f64::consts::PI / 180.);
     let rotation = DQuat::from_euler(EulerRot::ZYX, r.z, r.y, r.x);
-    if shape == Shape::BoredBox {
-        return write_bored_box(out, object.position, rotation, size, bore, id, &product);
+    if matches!(shape, Shape::Box | Shape::BoredBox) {
+        return write_box(
+            out,
+            object.position,
+            rotation,
+            size,
+            (shape == Shape::BoredBox).then_some(bore),
+            id,
+            &product,
+        );
     }
     let axis = rotation * DVec3::Z;
     let radial = rotation * DVec3::X;
@@ -166,42 +177,63 @@ fn write_object(mut out: impl Write, object: &Object, id: usize) -> io::Result<(
     )
 }
 
-fn write_bored_box(
+fn write_box(
     mut out: impl Write,
     origin: DVec3,
     rotation: DQuat,
     size: DVec3,
-    bore: f64,
+    bore: Option<f64>,
     id: usize,
     product: &str,
 ) -> io::Result<()> {
-    if !(bore.is_finite() && bore > 0. && bore < size.x.min(size.y)) {
-        return Err(io::Error::other(
-            "Der Bohrungsdurchmesser muss positiv und kleiner als beide Außenmaße sein.",
-        ));
-    }
     let half_x = size.x / 2.;
     let half_y = size.y / 2.;
-    let radius = bore / 2.;
     let point = |x, y, z| xyz(origin + rotation * DVec3::new(x, y, z));
+    let interior = if let Some(diameter) = bore {
+        if !(diameter > 0. && diameter < size.x.min(size.y)) {
+            return Err(io::Error::other(
+                "Der Bohrungsdurchmesser muss positiv und kleiner als beide Außenmaße sein.",
+            ));
+        }
+        let radius = diameter / 2.;
+        format!(
+            include_str!("box-hole.step.in"),
+            id = id,
+            radius = format_args!("{radius:.16E}"),
+            top_center = point(0., 0., size.z),
+            bottom_center = point(0., 0., 0.),
+            top_seam = point(radius, 0., size.z),
+            bottom_seam = point(radius, 0., 0.),
+            x_axis = xyz(rotation * DVec3::X),
+            z_axis = xyz(rotation * DVec3::Z)
+        )
+    } else {
+        String::new()
+    };
+    let reference = |number| {
+        if bore.is_some() {
+            format!(",#{id}{number}")
+        } else {
+            String::new()
+        }
+    };
     write!(
         out,
-        include_str!("bored-box.step.in"),
+        include_str!("box.step.in"),
         id = id,
         product = product,
-        radius = format_args!("{radius:.16E}"),
-        bottom_center = point(0., 0., 0.),
+        interior = interior,
+        wall = reference(187),
+        top_hole = reference(107),
+        bottom_hole = reference(159),
         bottom_left_back = point(-half_x, half_y, 0.),
         bottom_left_front = point(-half_x, -half_y, 0.),
         bottom_right_back = point(half_x, half_y, 0.),
         bottom_right_front = point(half_x, -half_y, 0.),
-        bottom_seam = point(radius, 0., 0.),
-        top_center = point(0., 0., size.z),
         top_left_back = point(-half_x, half_y, size.z),
         top_left_front = point(-half_x, -half_y, size.z),
         top_right_back = point(half_x, half_y, size.z),
         top_right_front = point(half_x, -half_y, size.z),
-        top_seam = point(radius, 0., size.z),
         x_axis = xyz(rotation * DVec3::X),
         y_axis = xyz(rotation * DVec3::Y),
         z_axis = xyz(rotation * DVec3::Z),

@@ -37,8 +37,8 @@ def check(path, model):
     shell, = parts(shape, TopAbs_SHELL)
     assert BRep_Tool.IsClosed_s(shell) and BRepCheck_Analyzer(shape).IsValid()
     faces = [BRepAdaptor_Surface(TopoDS.Face_s(f)) for f in parts(shape, TopAbs_FACE)]
-    if model == "bohrquader":
-        check_bored_box(shape, faces)
+    if model in ("bohrquader", "quader"):
+        check_box(shape, faces, model == "bohrquader")
         return shape
     tube = model == "rohr"
     assert len(faces) == (4 if tube else 3)
@@ -69,18 +69,19 @@ def check(path, model):
     return shape
 
 
-def check_bored_box(shape, faces):
-    assert len(faces) == 7
+def check_box(shape, faces, bored):
+    assert len(faces) == (7 if bored else 6)
     planes = [f.Plane() for f in faces if f.GetType() == GeomAbs_Plane]
     assert len(planes) == 6
-    cylinder, = [f.Cylinder() for f in faces if f.GetType() == GeomAbs_Cylinder]
-    assert abs(cylinder.Radius() - 4.) < 1e-7
     origin = (100., 120., 9.)
     x_axis = (math.sqrt(3) / 2, 0., -.5)
     y_axis = (0., 1., 0.)
     z_axis = (.5, 0., math.sqrt(3) / 2)
-    assert math.dist(cylinder.Location().Coord(), origin) < 1e-7
-    assert math.dist(cylinder.Axis().Direction().Coord(), z_axis) < 1e-8
+    if bored:
+        cylinder, = [f.Cylinder() for f in faces if f.GetType() == GeomAbs_Cylinder]
+        assert abs(cylinder.Radius() - 4.) < 1e-7
+        assert math.dist(cylinder.Location().Coord(), origin) < 1e-7
+        assert math.dist(cylinder.Axis().Direction().Coord(), z_axis) < 1e-8
     for axis, bounds in [(x_axis, [-12., 12.]), (y_axis, [-8., 8.]), (z_axis, [0., 19.])]:
         offsets = []
         for plane in planes:
@@ -89,7 +90,8 @@ def check_bored_box(shape, faces):
                 offsets.append(sum((p-o)*a for p, o, a in zip(plane.Location().Coord(), origin, axis)))
         assert len(offsets) == 2 and math.dist(sorted(offsets), bounds) < 1e-7
     solid, = parts(shape, TopAbs_SOLID)
-    samples = [(0., 0., TopAbs_OUT), (3.9, 0., TopAbs_OUT), (4.1, 0., TopAbs_IN),
+    center = TopAbs_OUT if bored else TopAbs_IN
+    samples = [(0., 0., center), (3.9, 0., center), (4.1, 0., TopAbs_IN),
                (12.1, 0., TopAbs_OUT), (0., 8.1, TopAbs_OUT)]
     samples.extend((x, y, TopAbs_IN) for x, y in itertools.product((-11.9, 11.9), (-7.9, 7.9)))
     for z in (0.1, 9.5, 18.9):
@@ -98,14 +100,14 @@ def check_bored_box(shape, faces):
             assert BRepClass3d_SolidClassifier(solid, point, 1e-7).State() == state
     props = GProp_GProps()
     BRepGProp.VolumeProperties_s(shape, props)
-    assert abs(props.Mass() - (24*16 - math.pi*4**2)*19) < 1e-5
+    assert abs(props.Mass() - (24*16 - (math.pi*4**2 if bored else 0))*19) < 1e-5
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("path", type=Path)
     group = parser.add_mutually_exclusive_group()
-    for model in ("rohr", "bohrquader"):
+    for model in ("rohr", "bohrquader", "quader"):
         group.add_argument("--" + model, dest="model", action="store_const", const=model)
     args = parser.parse_args()
     original = check(args.path, args.model)
