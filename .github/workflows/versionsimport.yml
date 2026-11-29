@@ -25,9 +25,9 @@ jobs:
         run: |
           set -euo pipefail
           api="repos/$GITHUB_REPOSITORY"
-          id=$(gh api "$api/releases?per_page=100" | jq -er '.[] | select(.draft and .name == "Versionsimport") | .assets[] | select(.name == "version-0.28.0-b.bundle") | .id' | tr -d '\r')
+          id=$(gh api "$api/releases?per_page=100" | jq -er '.[] | select(.draft and .name == "Versionsimport") | .assets[] | select(.name == "version-0.28.0-c.bundle") | .id' | tr -d '\r')
           curl -fsSL --retry 3 -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/octet-stream" "https://api.github.com/$api/releases/assets/$id" -o source.bundle
-          echo '481ee531be77ee8e82acae32d35ddf0a25607682eef794b673b1deabb4c73361  source.bundle' | sha256sum -c
+          echo '4833fb2ba84281fe81a595d8f14bba925212fe3b5068f3501af51909d5fdd9ec  source.bundle' | sha256sum -c
           git bundle verify source.bundle
           git fetch --no-tags ./source.bundle refs/heads/teilauswahl28:refs/remotes/import/versions
           git config user.name 'github-actions[bot]'
@@ -71,9 +71,9 @@ jobs:
         run: |
           set -euo pipefail
           api="repos/$GITHUB_REPOSITORY"
-          id=$(gh api "$api/releases?per_page=100" | jq -er '.[] | select(.draft and .name == "Versionsimport") | .assets[] | select(.name == "version-0.28.0-b.bundle") | .id' | tr -d '\r')
+          id=$(gh api "$api/releases?per_page=100" | jq -er '.[] | select(.draft and .name == "Versionsimport") | .assets[] | select(.name == "version-0.28.0-c.bundle") | .id' | tr -d '\r')
           curl -fsSL --retry 3 -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/octet-stream" "https://api.github.com/$api/releases/assets/$id" -o source.bundle
-          echo '481ee531be77ee8e82acae32d35ddf0a25607682eef794b673b1deabb4c73361  source.bundle' | sha256sum -c
+          echo '4833fb2ba84281fe81a595d8f14bba925212fe3b5068f3501af51909d5fdd9ec  source.bundle' | sha256sum -c
           git bundle verify source.bundle
           git fetch --no-tags ./source.bundle refs/heads/teilauswahl28:refs/remotes/import/versions
           git config user.name 'github-actions[bot]'
@@ -139,9 +139,9 @@ jobs:
         run: |
           set -euo pipefail
           api="repos/$GITHUB_REPOSITORY"
-          id=$(gh api "$api/releases?per_page=100" | jq -er '.[] | select(.draft and .name == "Versionsimport") | .assets[] | select(.name == "version-0.28.0-b.bundle") | .id' | tr -d '\r')
+          id=$(gh api "$api/releases?per_page=100" | jq -er '.[] | select(.draft and .name == "Versionsimport") | .assets[] | select(.name == "version-0.28.0-c.bundle") | .id' | tr -d '\r')
           curl -fsSL --retry 3 -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/octet-stream" "https://api.github.com/$api/releases/assets/$id" -o source.bundle
-          echo '481ee531be77ee8e82acae32d35ddf0a25607682eef794b673b1deabb4c73361  source.bundle' | sha256sum -c
+          echo '4833fb2ba84281fe81a595d8f14bba925212fe3b5068f3501af51909d5fdd9ec  source.bundle' | sha256sum -c
           git bundle verify source.bundle
           git fetch --no-tags ./source.bundle refs/heads/teilauswahl28:refs/remotes/import/versions
           git config user.name 'github-actions[bot]'
