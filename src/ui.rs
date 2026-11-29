@@ -9,6 +9,22 @@ use rust_3d_print_studio::{
     project::{History, Printer, Project, View, MAX_OBJECTS},
 };
 use std::path::{Path, PathBuf};
+// X11 meldet beim Drücken der Umschalttaste noch den vorherigen Modifikatorzustand.
+fn extend_selection(ctx: &egui::Context) -> bool {
+    use macroquad::prelude::{is_key_down, KeyCode};
+    ctx.input(|i| i.modifiers.shift || i.modifiers.command)
+        || [
+            KeyCode::LeftShift,
+            KeyCode::RightShift,
+            KeyCode::LeftControl,
+            KeyCode::RightControl,
+        ]
+        .into_iter()
+        .any(is_key_down)
+        || (cfg!(target_os = "macos")
+            && (is_key_down(KeyCode::LeftSuper) || is_key_down(KeyCode::RightSuper)))
+}
+
 // Auch ein innerhalb desselben Frames losgelassenes Strg gehört zum Tastendruck.
 fn command_pressed(events: &[egui::Event], shortcut: egui::Key) -> bool {
     events.iter().any(|event| {
@@ -601,7 +617,7 @@ impl Studio {
                 }
             }
         }
-        let multi = ctx.input(|i| i.modifiers.shift || i.modifiers.command);
+        let multi = extend_selection(ctx);
         if response.drag_started_by(egui::PointerButton::Primary) {
             if let Some(start) = ctx.input(|i| i.pointer.press_origin()) {
                 let (x, y) = ndc(start);
@@ -1319,10 +1335,7 @@ impl Studio {
                         .selectable_label(self.selected.contains(&i), &self.p.objects[i].name)
                         .clicked()
                     {
-                        self.toggle_selection(
-                            Some(i),
-                            ui.input(|v| v.modifiers.shift || v.modifiers.command),
-                        );
+                        self.toggle_selection(Some(i), extend_selection(ui.ctx()));
                     }
                 }
             });
