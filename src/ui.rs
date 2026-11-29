@@ -9,6 +9,22 @@ use rust_3d_print_studio::{
     project::{History, Printer, Project, View, MAX_OBJECTS},
 };
 use std::path::{Path, PathBuf};
+// X11 meldet beim Drücken der Umschalttaste noch den vorherigen Modifikatorzustand.
+fn extend_selection(ctx: &egui::Context) -> bool {
+    use macroquad::prelude::{is_key_down, KeyCode};
+    ctx.input(|i| i.modifiers.shift || i.modifiers.command)
+        || [
+            KeyCode::LeftShift,
+            KeyCode::RightShift,
+            KeyCode::LeftControl,
+            KeyCode::RightControl,
+        ]
+        .into_iter()
+        .any(is_key_down)
+        || (cfg!(target_os = "macos")
+            && (is_key_down(KeyCode::LeftSuper) || is_key_down(KeyCode::RightSuper)))
+}
+
 // Auch ein innerhalb desselben Frames losgelassenes Strg gehört zum Tastendruck.
 fn command_pressed(events: &[egui::Event], shortcut: egui::Key) -> bool {
     events.iter().any(|event| {
@@ -432,11 +448,20 @@ impl Studio {
         self.refresh_draft();
         self.message = format!("{} Kopien platziert", self.selected.len());
     }
-    fn arrange_plate(&mut self) {
+    fn arrange_plate(&mut self, selection_only: bool) {
         if self.p.objects.is_empty() {
             return;
         }
-        let Some(offsets) = plate::arrange(&self.p.printer, &self.p.objects, self.gap) else {
+        let planned = if selection_only {
+            if self.selected.is_empty() {
+                self.message = "Zuerst die anzuordnenden Körper auswählen".into();
+                return;
+            }
+            plate::arrange_selected(&self.p.printer, &self.p.objects, self.gap, &self.selected)
+        } else {
+            plate::arrange(&self.p.printer, &self.p.objects, self.gap)
+        };
+        let Some(offsets) = planned else {
             self.message = "Anordnung passt mit diesem Abstand nicht auf die Platte".into();
             return;
         };
@@ -448,7 +473,11 @@ impl Studio {
             self.refresh_draft();
         }
         self.top_view();
-        self.message = "Alle Körper auf dem Druckbett angeordnet".into();
+        self.message = if selection_only {
+            format!("{} ausgewählte Körper angeordnet", self.selected.len())
+        } else {
+            "Alle Körper auf dem Druckbett angeordnet".into()
+        };
     }
     fn top_view(&mut self) {
         let [w, h] = self.p.printer.bed;
@@ -588,7 +617,7 @@ impl Studio {
                 }
             }
         }
-        let multi = ctx.input(|i| i.modifiers.shift || i.modifiers.command);
+        let multi = extend_selection(ctx);
         if response.drag_started_by(egui::PointerButton::Primary) {
             if let Some(start) = ctx.input(|i| i.pointer.press_origin()) {
                 let (x, y) = ndc(start);
@@ -1306,10 +1335,7 @@ impl Studio {
                         .selectable_label(self.selected.contains(&i), &self.p.objects[i].name)
                         .clicked()
                     {
-                        self.toggle_selection(
-                            Some(i),
-                            ui.input(|v| v.modifiers.shift || v.modifiers.command),
-                        );
+                        self.toggle_selection(Some(i), extend_selection(ui.ctx()));
                     }
                 }
             });
@@ -1803,8 +1829,11 @@ impl Studio {
                                 .prefix("Abstand ")
                                 .suffix(" mm"),
                         );
+                        if self.help_button(ui, "Auswahl anordnen", "Druckplatte belegen") {
+                            self.arrange_plate(true);
+                        }
                         if self.help_button(ui, "Alle anordnen", "Druckplatte belegen") {
-                            self.arrange_plate();
+                            self.arrange_plate(false);
                         }
                         if self.help_button(ui, "Mit Kopien füllen", "Druckplatte belegen") {
                             self.insert_copies(self.selection_copy(), true);
@@ -2313,5 +2342,55 @@ mod step_selection_tests {
         assert!(!app.dirty);
         app.choose(task);
         assert!(!app.step_selection_only);
+    }
+}
+
+#[cfg(test)]
+mod arrange_selection_tests {
+    use super::*;
+
+    #[test]
+    fn place_two_inserts_save_reopen_and_undo() {
+        let mut app = Studio::new(Some("examples/modelle/Teilbelegung.r3dp".into()));
+        let before = app.p.objects.clone();
+        app.toggle_selection(Some(2), false);
+        app.toggle_selection(Some(3), true);
+        app.arrange_plate(true);
+        assert_eq!(app.selected, vec![2, 3]);
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("Belegung.r3dp");
+        files::save(&path, &app.p, Output::Project, false).unwrap();
+        let stored = files::load(&path).unwrap();
+        assert_eq!(stored.objects[..2], before[..2]);
+        for (i, original) in before.iter().enumerate().skip(2) {
+            let obj = &stored.objects[i];
+            assert_eq!(obj.rotation, original.rotation);
+            let (lo, hi) = obj.mesh().bounds();
+            assert!(lo.z.abs() < 1e-7 && stored.printer.warning(lo, hi).is_none());
+            for other in &stored.objects[..i] {
+                let (a, b) = other.mesh().bounds();
+                assert!(
+                    (lo.x - b.x).max(a.x - hi.x).max(lo.y - b.y).max(a.y - hi.y) >= app.gap - 1e-7
+                );
+            }
+        }
+        app.undo(false);
+        assert_eq!(app.p.objects, before);
+        app.undo(true);
+        assert_eq!(app.p.objects, stored.objects);
+    }
+
+    #[test]
+    fn insufficient_space_preserves_plate_and_undo_history() {
+        let mut app = Studio::new(Some("examples/modelle/Teilbelegung.r3dp".into()));
+        app.p.objects[0].size = DVec3::new(256., 256., 12.);
+        app.p.objects[0].position = DVec3::new(128., 128., 0.);
+        app.toggle_selection(Some(2), false);
+        app.toggle_selection(Some(3), true);
+        let before = app.p.clone();
+        app.arrange_plate(true);
+        assert_eq!(app.p, before);
+        assert!(!app.dirty);
+        assert!(!app.hist.undo(&mut app.p));
     }
 }

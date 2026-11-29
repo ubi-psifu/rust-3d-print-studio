@@ -1,5 +1,13 @@
 # Entwicklungsstand
 
+## 0.28.0 · Auswahl auf der Platte anordnen
+
+Markierte Körper lassen sich einzeln in freie Bereiche einer teilbelegten Druckplatte setzen. Die Suche berücksichtigt gedrehte XY-Hüllboxen, Abstand und Profilsperrzonen. Alle Änderungen bilden einen Rückgängig-Schritt. Automatische Drehung und konturbasierte Verschachtelung bleiben offen.
+
+Die Mehrfachauswahl im Objektbaum und in der Plattenansicht berücksichtigt direkt die gehaltene Umschalt- oder Strg-Taste. Der Linux-Fenstertest deckt die Auswahl von Abstandhalter und Deckel mit Umschalt ab.
+
+Lokale Abnahme: Formatierung, Cargo check, Clippy mit Warnungen als Fehler, 84 Rust-Tests und Linux-Release-Build bestanden. Die Bedienlogik wurde mit zwei markierten Einsätzen, zwei festen Nachbarn, 3 mm Abstand, Speichern, erneutem Öffnen, Rückgängig und Wiederholen geprüft. Eine vollständig blockierte Platte behielt Projekt und Historie. Die Plattformabnahme ist im Release-Protokoll dokumentiert.
+
 ## 0.27.0 · Verjüngte Polygonextrusionen als STEP
 
 Die STEP-Ausgabe übernimmt den Endfaktor aus der Extrusion oder geschlossenen Linienskizze. Vorschau und Export berechnen die Endkontur gemeinsam. Gekrümmte Profilkanten, Innenkonturen und allgemeiner STEP-Import bleiben offen.

@@ -142,6 +142,65 @@ def check_model(model):
             app.wait(timeout=10)
 
 
+def check_partial_plate():
+    with tempfile.TemporaryDirectory() as temp:
+        path = Path(temp) / "Teilbelegung.r3dp"
+        shutil.copyfile(ROOT / "examples/modelle" / path.name, path)
+        original = json.loads(path.read_text())["objects"]
+        env = dict(os.environ, XDG_DATA_HOME=temp, XDG_CONFIG_HOME=temp)
+        app = subprocess.Popen([Path(sys.argv[1]).resolve(), path], cwd=temp, env=env)
+        try:
+            window = subprocess.check_output(
+                ["xdotool", "search", "--sync", "--onlyvisible", "--name", "^Rust 3D Print Studio$"],
+                timeout=30).decode().splitlines()[0]
+            xdo("windowfocus", "--sync", window)
+            geometry = dict(line.split("=") for line in xdo(
+                "getwindowgeometry", "--shell", window).decode().splitlines())
+            w, h = int(geometry["WIDTH"]), int(geometry["HEIGHT"])
+            time.sleep(1)
+            button(window, "abstandhalter", w, h)
+            xdo("keydown", "Shift_L")
+            try:
+                button(window, "deckel", w, h)
+            finally:
+                xdo("keyup", "Shift_L")
+            # Der erste Anordnen-Knopf in der linken Werkzeugleiste betrifft die Auswahl.
+            image = run("import", "-window", window, "-crop", f"{int(w*.18)}x{h}+0+0",
+                        "+repage", "-resize", "250%", "-colorspace", "Gray", "-negate", "png:-")
+            data = subprocess.check_output(["tesseract", "stdin", "stdout", "-l", "deu",
+                "--psm", "11", "tsv"], input=image, stderr=subprocess.DEVNULL).decode()
+            words = list(csv.DictReader(io.StringIO(data), delimiter="\t"))
+            for first, second in zip(words, words[1:]):
+                if first["text"].casefold() == "auswahl" and second["text"].casefold() == "anordnen":
+                    click(window, round((int(second["left"])+int(second["width"])/2)/2.5),
+                          round((int(second["top"])+int(second["height"])/2)/2.5))
+                    break
+            else:
+                raise AssertionError("Auswahl anordnen fehlt: "+" ".join(v["text"] for v in words))
+            def saved_positions():
+                stamp = path.stat().st_mtime_ns
+                xdo("key", "ctrl+s")
+                for _ in range(50):
+                    if path.stat().st_mtime_ns != stamp:
+                        return [o["position"] for o in json.loads(path.read_text())["objects"]]
+                    time.sleep(.1)
+                raise AssertionError("Plattenprojekt wurde nicht gespeichert")
+            before = [o["position"] for o in original]
+            after = saved_positions()
+            assert after[:2] == before[:2] and all(abs(z) < 1e-7 for _, _, z in after[2:]), (before, after)
+            xdo("key", "ctrl+z")
+            time.sleep(.4)
+            assert saved_positions() == before
+            xdo("key", "ctrl+y")
+            time.sleep(.4)
+            assert saved_positions() == after
+            print("Fensterabnahme mit zwei Einsätzen, festen Nachbarn und Rückgängig/Wiederholen bestanden.")
+        finally:
+            app.terminate()
+            app.wait(timeout=10)
+
+
 if __name__ == "__main__":
     for model in ("Keilschale", "Kantenquader"):
         check_model(model)
+    check_partial_plate()

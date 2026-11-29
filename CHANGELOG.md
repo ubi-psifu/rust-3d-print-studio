@@ -1,5 +1,9 @@
 # 0.24.0 · Ausgewählte CAD-Körper als STEP exportieren
 
+## 0.28.0 · Auswahl auf der Platte anordnen
+
+Markierte Körper lassen sich einzeln in freie Bereiche einer teilbelegten Druckplatte setzen. Die Suche berücksichtigt gedrehte XY-Hüllboxen, Abstand und Profilsperrzonen. Alle Änderungen bilden einen Rückgängig-Schritt. Automatische Drehung und konturbasierte Verschachtelung bleiben offen.
+
 ## 0.27.0 · Verjüngte Polygonextrusionen als STEP
 
 Die STEP-Ausgabe übernimmt den Endfaktor aus der Extrusion oder geschlossenen Linienskizze. Vorschau und Export berechnen die Endkontur gemeinsam. Gekrümmte Profilkanten, Innenkonturen und allgemeiner STEP-Import bleiben offen.
