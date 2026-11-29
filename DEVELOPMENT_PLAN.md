@@ -3,7 +3,7 @@
 ## Nächste Abnahmen
 
 1. Nach der erfolgreichen Windows-Server-Abnahme die Windows-11-Bedienung mit Hardware-Grafiktreiber prüfen. Für kurze Tastenkombinationen gibt es seit 0.12.2 Regressionstests und eine Fensterabnahme mit der portablen EXE.
-2. Den STEP-Export auf verjüngte Polygonextrusionen erweitern und Materialvolumen und Endquerschnitt unabhängig prüfen. Allgemeiner STEP-Import und die Integration eines B-Rep-Kerns für weitere Featuretypen bleiben offen.
+2. Die Plattenbedienung für dicht belegte Projekte weiter verbessern und eine praktische Abnahme mit mehreren ausgewählten Teilen ergänzen. Allgemeiner STEP-Import und die Integration eines B-Rep-Kerns für weitere Featuretypen bleiben offen.
 3. Bei der Druckvorbereitung größere Importmodelle, Mehrfilament-Slicing und die physische Passung der Beispielteile prüfen.
 
 ## Ursprüngliche Entwicklungsphasen

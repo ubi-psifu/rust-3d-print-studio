@@ -37,21 +37,37 @@ def check(path, model):
     shell, = parts(shape, TopAbs_SHELL)
     assert BRep_Tool.IsClosed_s(shell) and BRepCheck_Analyzer(shape).IsValid()
     faces = [BRepAdaptor_Surface(TopoDS.Face_s(f)) for f in parts(shape, TopAbs_FACE)]
-    if model == "winkelprofil":
+    if model in ("winkelprofil", "verjuengt"):
+        tapered = model == "verjuengt"
         assert len(faces) == 8 and all(f.GetType() == GeomAbs_Plane for f in faces)
         props = GProp_GProps()
         BRepGProp.VolumeProperties_s(shape, props)
-        assert abs(props.Mass() - 3840.) < 1e-5
+        assert abs(props.Mass() - (2240. if tapered else 3840.)) < 1e-5
+        caps = []
+        for face in parts(shape, TopAbs_FACE):
+            plane = BRepAdaptor_Surface(TopoDS.Face_s(face)).Plane()
+            x, _, z = plane.Axis().Direction().Coord()
+            if abs(.5*x + math.sqrt(3)/2*z) > 1 - 1e-8:
+                BRepGProp.SurfaceProperties_s(face, props)
+                caps.append(props.Mass())
+        assert len(caps) == 2 and math.dist(sorted(caps), [80. if tapered else 320., 320.]) < 1e-6
         solid, = parts(shape, TopAbs_SOLID)
         corners = [BRep_Tool.Pnt_s(TopoDS.Vertex_s(v)).Coord() for v in parts(shape, TopAbs_VERTEX)]
-        expected = [(100.+math.sqrt(3)/2*x+.5*z, 120.+y, 15.-.5*x+math.sqrt(3)/2*z)
-                    for x,y in [(0,0),(30,0),(30,6),(10,6),(10,20),(0,20)] for z in (0,12)]
+        def placed(x, y, z):
+            # Mittelwert der sechs Ausgangsecken in der lokalen Profilebene.
+            factor = 1. - z/24. if tapered else 1.
+            x = 40./3 + (x-40./3)*factor
+            y = 26./3 + (y-26./3)*factor
+            return (100.+math.sqrt(3)/2*x+.5*z, 120.+y, 15.-.5*x+math.sqrt(3)/2*z)
+
+        expected = [placed(x, y, z) for x,y in [(0,0),(30,0),(30,6),(10,6),(10,20),(0,20)]
+                    for z in (0,12)]
         assert all(min(math.dist(p,q) for q in corners) < 1e-7 for p in expected)
         assert all(min(math.dist(p,q) for q in expected) < 1e-7 for p in corners)
         for z in (0.1, 6., 11.9):
             for x, y, state in [(29.9, 5.9, TopAbs_IN), (9.9, 19.9, TopAbs_IN),
                                 (10.1, 6.1, TopAbs_OUT), (-.1, 1., TopAbs_OUT)]:
-                point = gp_Pnt(100.+math.sqrt(3)/2*x+.5*z, 120.+y, 15.-.5*x+math.sqrt(3)/2*z)
+                point = gp_Pnt(*placed(x, y, z))
                 assert BRepClass3d_SolidClassifier(solid, point, 1e-7).State() == state
         return shape
     if model in ("bohrquader", "quader"):
@@ -124,7 +140,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("path", type=Path)
     group = parser.add_mutually_exclusive_group()
-    for model in ("rohr", "bohrquader", "quader", "winkelprofil"):
+    for model in ("rohr", "bohrquader", "quader", "winkelprofil", "verjuengt"):
         group.add_argument("--" + model, dest="model", action="store_const", const=model)
     args = parser.parse_args()
     original = check(args.path, args.model)

@@ -408,21 +408,8 @@ impl Feature {
                 direction,
                 end_scale,
             } => {
-                require(
-                    !profile.is_empty() && (0.01..=100.).contains(end_scale),
-                    "Extrusionsprofil ungültig",
-                )?;
-                let center = profile.iter().sum::<DVec3>() / profile.len() as f64;
-                loft(
-                    &[
-                        profile.clone(),
-                        profile
-                            .iter()
-                            .map(|p| center + *direction + (*p - center) * *end_scale)
-                            .collect(),
-                    ],
-                    false,
-                )?
+                let end = extrusion_end(profile, *direction, *end_scale)?;
+                loft(&[profile.clone(), end], false)?
             }
             Self::Revolve {
                 profile,
@@ -606,6 +593,19 @@ fn boolean(a: &Mesh, b: &Mesh, op: Operation) -> Result<Mesh> {
             .collect(),
     })
 }
+/// Gemeinsame Endkontur für Modellansicht, Netz- und STEP-Ausgabe.
+pub(crate) fn extrusion_end(profile: &[DVec3], direction: DVec3, scale: f64) -> Result<Vec<DVec3>> {
+    require(
+        !profile.is_empty() && (0.01..=100.).contains(&scale),
+        "Extrusionsprofil oder Endskalierung ungültig",
+    )?;
+    let center = profile.iter().sum::<DVec3>() / profile.len() as f64;
+    Ok(profile
+        .iter()
+        .map(|p| center + direction + (*p - center) * scale)
+        .collect())
+}
+
 fn loft(rings: &[Vec<DVec3>], closed: bool) -> Result<Mesh> {
     require(rings.len() >= 2, "Mindestens zwei Profile anlegen")?;
     let n = rings[0].len();

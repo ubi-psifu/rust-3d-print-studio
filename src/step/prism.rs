@@ -118,12 +118,9 @@ pub(super) fn write(
         }
         _ => return Err(io::Error::other("Polygonextrusion erforderlich.")),
     };
-    if scale != 1. {
-        return Err(io::Error::other(
-            "Für STEP die Endskalierung der Extrusion auf 1 setzen.",
-        ));
-    }
+    let mut end = crate::cad::extrusion_end(&points, direction, scale).map_err(io::Error::other)?;
     orient(&mut points, direction)?;
+    orient(&mut end, direction)?;
     // Grundkörper belegen Nummern unter 130000. Pro Profil reichen 10000 Nummern.
     let mut next = 1_000_000 + id * 10_000;
     let mut entity = |body: String| -> io::Result<usize> {
@@ -135,9 +132,9 @@ pub(super) fn write(
     let mut coords = Vec::new();
     let mut locations = Vec::new();
     let mut vertices = Vec::new();
-    for offset in [DVec3::ZERO, direction] {
-        for p in &points {
-            let coord = position + rotation * (*p + offset);
+    for ring in [&points, &end] {
+        for p in ring {
+            let coord = position + rotation * *p;
             let point = entity(format!("CARTESIAN_POINT('',{})", xyz(coord)))?;
             coords.push(coord);
             locations.push(point);
