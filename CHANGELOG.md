@@ -1,5 +1,9 @@
 # 0.24.0 · Ausgewählte CAD-Körper als STEP exportieren
 
+## 0.27.0 · Verjüngte Polygonextrusionen als STEP
+
+Die STEP-Ausgabe übernimmt den Endfaktor aus der Extrusion oder geschlossenen Linienskizze. Vorschau und Export berechnen die Endkontur gemeinsam. Gekrümmte Profilkanten, Innenkonturen und allgemeiner STEP-Import bleiben offen.
+
 ## 0.26.0 · Geschlossene Polygonprofile als STEP
 
 Extrusionen und gelöste Linienskizzen mit konstantem Querschnitt erhalten gemeinsame Kanten und ebene CAD-Flächen. Das geneigte L-Profil liegt als bearbeitbares Projekt und STEP-Beispiel bei. Allgemeine STEP-Eingabe, gekrümmte Konturen und Endskalierung ungleich 1 stehen aus.

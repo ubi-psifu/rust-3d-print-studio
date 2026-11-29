@@ -4,7 +4,9 @@ Unter Windows kannst du nach der Installation ein Projekt im Explorer mit der re
 
 ## CAD-Körper als STEP exportieren
 
-Öffne **examples/modelle/Winkelprofil.r3dp**. Über **Datei → CAD-Körper als STEP exportieren …** kannst du das L-Profil mit seiner Lage auf der Druckplatte ausgeben. Bearbeite die Eckpunkte oder den Richtungsvektor im Feature-Baum und exportiere erneut. Auch geschlossene Skizzen aus Linien sind geeignet. Verwende eine einfache ebene Kontur ohne Löcher und die Endskalierung 1. Kurvensegmente und verjüngte Extrusionen sind im STEP-Export offen.
+Öffne **examples/modelle/Winkelprofil.r3dp**. Über **Datei → CAD-Körper als STEP exportieren …** kannst du das L-Profil mit seiner Lage auf der Druckplatte ausgeben. Bearbeite die Eckpunkte oder den Richtungsvektor im Feature-Baum und exportiere erneut. Auch geschlossene Skizzen aus Linien sind geeignet. Verwende eine einfache ebene Kontur ohne Löcher. Der STEP-Export von Kurvensegmenten ist offen.
+
+Öffne **examples/modelle/Winkelprofil-verjuengt.r3dp**. Das 12 mm hohe L-Profil beginnt mit 30 × 20 mm und endet bei 15 × 10 mm. Ändere im Konstruktionsbaum die Endskalierung und wähle **Datei → CAD-Körper als STEP exportieren …**. Ein Faktor unter 1 verkleinert die Endkontur, ein Faktor über 1 erweitert sie. Bezugspunkt ist der Mittelwert der Eckpunkte. Position und Drehung bleiben erhalten.
 
 Öffne **examples/modelle/Referenzquader.r3dp** und wähle **Datei → CAD-Körper als STEP exportieren …**. Breite, Tiefe, Höhe und räumliche Lage bleiben erhalten. Du kannst einen einzelnen Quader, eine Auswahl oder die ganze Platte exportieren.
 

@@ -125,7 +125,7 @@ fn sketch_prism_keeps_shared_edges_on_a_mixed_plate() {
     part.feature = Some(Feature::SketchExtrude {
         sketch: Sketch::default(),
         height: -6.,
-        end_scale: 1.,
+        end_scale: 1.25,
         steps: 12,
     });
     part.rebuild().unwrap();
@@ -147,7 +147,7 @@ fn sketch_prism_keeps_shared_edges_on_a_mixed_plate() {
 }
 
 #[test]
-fn scaled_prism_leaves_existing_step_file_intact() {
+fn invalid_scale_leaves_existing_step_file_intact() {
     use rust_3d_print_studio::cad::Feature;
     let mut project = load(Path::new("examples/modelle/Winkelprofil.r3dp")).unwrap();
     let dir = tempfile::tempdir().unwrap();
@@ -157,11 +157,33 @@ fn scaled_prism_leaves_existing_step_file_intact() {
     let Some(Feature::Extrude { end_scale, .. }) = &mut project.objects[0].feature else {
         panic!()
     };
-    *end_scale = 1.25;
-    project.objects[0].rebuild().unwrap();
+    *end_scale = 0.;
     assert!(save(&path, &project, Output::StepCylinder, true)
         .unwrap_err()
         .to_string()
         .contains("Endskalierung"));
     assert_eq!(std::fs::read(path).unwrap(), before);
+}
+
+#[test]
+fn expanding_oblique_profile_uses_local_vertex_mean() {
+    use glam::DVec3;
+    use rust_3d_print_studio::cad::Feature;
+    let mut project = load(Path::new("examples/modelle/Winkelprofil-verjuengt.r3dp")).unwrap();
+    let part = &mut project.objects[0];
+    part.position = DVec3::ZERO;
+    part.rotation = DVec3::ZERO;
+    part.feature = Some(Feature::Extrude {
+        profile: vec![DVec3::ZERO, DVec3::X * 6., DVec3::Y * 3.],
+        direction: DVec3::new(2., 3., -4.),
+        end_scale: 2.,
+    });
+    part.rebuild().unwrap();
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("Profil.step");
+    save(&path, &project, Output::StepCylinder, false).unwrap();
+    let step = std::fs::read_to_string(path).unwrap();
+    for (x, y, z) in [(0., 2., -4.), (12., 2., -4.), (0., 8., -4.)] {
+        assert!(step.contains(&format!("CARTESIAN_POINT('',({x:.16E},{y:.16E},{z:.16E}))")));
+    }
 }

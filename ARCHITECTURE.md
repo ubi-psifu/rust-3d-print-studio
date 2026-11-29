@@ -95,3 +95,5 @@ Bei einer frei gerichteten Schnittebene bestimmt die Projektion der platzierten 
 Der STEP-Exporter bindet die feste AP214-Topologie eines Kreiszylinders an die ursprünglichen Konstruk­tionsmaße und die Objekttransformation. Die Topologievorlage wurde anhand eines mit Open CASCADE erzeugten Referenzkörpers aufgebaut. Die Desktop-Anwendung benötigt für den Export weder Python noch eine installierte CAD-Bibliothek. Der separate Rundlauftest benutzt Open CASCADE zum Lesen, Schreiben und erneuten Lesen.
 
 Polygonextrusionen erzeugen im STEP-Export zwei ebene Abschlussflächen und je Konturkante eine Seitenfläche. Die Flächen teilen ihre Eckpunkte und Kanten. Der Export löst gerade Skizzensegmente mit der vorhandenen Skizzenauswertung und prüft Ebenheit, Dicke und Überschneidungen vor der Ausgabe.
+
+Extrusionen verwenden für Netz und STEP dieselbe Berechnung der Endkontur. Der Endfaktor skaliert die Eckpunktabstände zu ihrem arithmetischen Mittelwert in der lokalen Ebene. Anschließend verschiebt der Richtungsvektor die Endkontur. Beide Konturen durchlaufen vor dem STEP-Schreiben die geometrische Prüfung.
