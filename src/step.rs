@@ -1,4 +1,5 @@
 //! Analytischer STEP-AP214-Export für Vollzylinder, konzentrische Rohre, Quader und Bohrquader.
+mod prism;
 use crate::{
     cad::Feature,
     geometry::{Object, Shape},
@@ -88,8 +89,13 @@ pub(crate) fn write_solid(
 // Die Formatvorlagen verwenden je Teil drei Stellen für die lokale Entitätsnummer.
 fn write_object(mut out: impl Write, object: &Object, id: usize) -> io::Result<()> {
     let product = step_name(&object.name);
+    let r = object.rotation * (std::f64::consts::PI / 180.);
+    let rotation = DQuat::from_euler(EulerRot::ZYX, r.z, r.y, r.x);
     let (shape, size, bore) = match &object.feature {
         Some(Feature::Primitive { shape, size, bore }) => (*shape, *size, *bore),
+        Some(feature @ (Feature::Extrude { .. } | Feature::SketchExtrude { .. })) => {
+            return prism::write(out, feature, object.position, rotation, id, &product);
+        }
         None => (object.shape, object.size, object.bore),
         _ => {
             return Err(io::Error::other(
@@ -110,8 +116,6 @@ fn write_object(mut out: impl Write, object: &Object, id: usize) -> io::Result<(
             "Für einen Kreiszylinder müssen X- und Y-Durchmesser übereinstimmen.",
         ));
     }
-    let r = object.rotation * (std::f64::consts::PI / 180.);
-    let rotation = DQuat::from_euler(EulerRot::ZYX, r.z, r.y, r.x);
     if matches!(shape, Shape::Box | Shape::BoredBox) {
         return write_box(
             out,

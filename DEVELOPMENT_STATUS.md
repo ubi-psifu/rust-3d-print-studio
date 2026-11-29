@@ -1,5 +1,11 @@
 # Entwicklungsstand
 
+## 0.26.0 · Geschlossene Polygonprofile als STEP
+
+Extrusionen und gelöste Linienskizzen mit konstantem Querschnitt erhalten gemeinsame Kanten und ebene CAD-Flächen. Das geneigte L-Profil liegt als bearbeitbares Projekt und STEP-Beispiel bei. Allgemeine STEP-Eingabe, gekrümmte Konturen und Endskalierung ungleich 1 stehen aus.
+
+Lokale Abnahme: Formatierung, Cargo check, Clippy mit Warnungen als Fehler, 81 Rust-Tests und Linux-Release-Build bestanden. Open CASCADE las das geneigte Winkelprofil vor und nach dem Rundlauf als gültigen geschlossenen Körper mit acht ebenen Flächen. Alle zwölf Eckpunkte, das Volumen von 3 840 mm³ sowie Material und Aussparung auf drei Höhen wurden geprüft.
+
 ## 0.25.0 · Vollquader als STEP
 
 Quader exportieren sechs ebene Außenflächen. Das geneigte Referenzmodell misst 24 × 16 × 19 mm. Allgemeine Profilextrusionen und STEP-Import sind offen.

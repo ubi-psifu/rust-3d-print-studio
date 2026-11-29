@@ -1087,7 +1087,7 @@ impl Studio {
  Dialog::File(t)=>{ui.heading(match t{FileTask::Import=>"Netz importieren",FileTask::Svg=>"SVG-Relief laden",FileTask::Open=>"Projekt öffnen",FileTask::Profile=>"Druckerprofil laden",FileTask::Write(Output::Project)=>"Projekt speichern",FileTask::Write(Output::StepCylinder)=>"CAD-Körper als STEP exportieren",_=>"Netz exportieren"});ui.label("Dateipfad mit Endung");ui.text_edit_singleline(&mut self.entry);
  if matches!(t,FileTask::Write(Output::StepCylinder)){ui.radio_value(&mut self.step_selection_only,false,format!("Gesamte Platte ({} Objekte)",self.p.objects.len()));
  ui.add_enabled_ui(!self.selected.is_empty(), |ui| {ui.radio_value(&mut self.step_selection_only,true,format!("Nur Auswahl ({} Objekte)",self.selected.len()));});
- ui.label("Kreiszylinder, gerade Rohre, Vollquader und Bohrquader behalten Namen und Plattenlage.");}
+ ui.label("Kreiszylinder, gerade Rohre, Vollquader, Bohrquader und gerade Polygonextrusionen behalten Namen und Plattenlage.");}
  if matches!(t,FileTask::Import){ui.label("Geschlossene STL-, OBJ-, ASCII-PLY- oder Modell-3MF-Geometrie");ui.horizontal(|ui|{ui.label("STL/OBJ/PLY-Einheit");ui.selectable_value(&mut self.unit,1.,"mm");ui.selectable_value(&mut self.unit,10.,"cm");ui.selectable_value(&mut self.unit,25.4,"Zoll");});ui.checkbox(&mut self.auto_place,"Zusammen auf der Platte absetzen");}
  if matches!(t,FileTask::Write(Output::Stl|Output::StlAscii|Output::Ply|Output::Obj|Output::ThreeMf)){ui.label("Exportiert Dreiecksnetze in mm. Konstruktionsparameter bleiben im R3DP-Projekt.");}
  if ui.button("Bestätigen").clicked(){self.file_submit(t);}
