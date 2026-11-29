@@ -130,6 +130,27 @@ pub fn arrange_selected(
     gap: f64,
     selected: &[usize],
 ) -> Option<Vec<DVec3>> {
+    Some(
+        plan_arrangement(printer, objects, gap, selected, false)?
+            .into_iter()
+            .map(|p| p.offset)
+            .collect(),
+    )
+}
+
+#[derive(Clone, Copy, Default)]
+pub struct Placement {
+    pub offset: DVec3,
+    pub quarter_turn: bool,
+}
+
+pub fn plan_arrangement(
+    printer: &Printer,
+    objects: &[Object],
+    gap: f64,
+    selected: &[usize],
+    allow_turn: bool,
+) -> Option<Vec<Placement>> {
     let mut moving = vec![false; objects.len()];
     for &i in selected {
         *moving.get_mut(i)? = true;
@@ -154,15 +175,28 @@ pub fn arrange_selected(
         };
         span(j).total_cmp(&span(i))
     });
-    let mut result = vec![DVec3::ZERO; objects.len()];
+    let mut result = vec![Placement::default(); objects.len()];
     for i in order {
         let (a, b) = bounds[i];
         if b.z - a.z > printer.print_z + 1e-7 {
             return None;
         }
         let size = (b - a).truncate();
-        let at = plate.next(size)?;
-        result[i] = (at - a.truncate()).extend(-a.z);
+        let (at, size, lower, quarter_turn) = if let Some(at) = plate.next(size) {
+            (at, size, a.truncate(), false)
+        } else if allow_turn {
+            // Vierteldrehung um den Objektursprung in Welt-Z: (x, y) wird (-y, x).
+            let origin = objects[i].position.truncate();
+            let size = DVec2::new(size.y, size.x);
+            let lower = origin + DVec2::new(origin.y - b.y, a.x - origin.x);
+            (plate.next(size)?, size, lower, true)
+        } else {
+            return None;
+        };
+        result[i] = Placement {
+            offset: (at - lower).extend(-a.z),
+            quarter_turn,
+        };
         plate.occupy(Footprint {
             lo: at,
             hi: at + size,

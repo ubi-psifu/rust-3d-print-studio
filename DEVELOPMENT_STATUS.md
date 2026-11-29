@@ -1,5 +1,11 @@
 # Entwicklungsstand
 
+## 0.29.0 · Vierteldrehung für schmale Restflächen
+
+Beim Anordnen der Auswahl oder der ganzen Platte kann das Studio ein Teil um 90° drehen, wenn es in seiner bisherigen Ausrichtung keinen Platz findet. Die Option ist beim Start ausgeschaltet. Neigung und CAD-Parameter bleiben erhalten. Die Suche verwendet XY-Hüllboxen und probiert bereits platzierte Teile nicht erneut in anderer Lage. Das Beispiel **Schmale-Restflaeche.r3dp** und das eingebettete Hilfekapitel **Druckplatte belegen** zeigen die Bedienung.
+
+Lokal mit Rust 1.88 bestanden: Formatierung, Cargo check, Clippy mit Warnungen als Fehler, 85 Rust-Tests und Linux-Release-Build. Der Bedienlogiktest prüft eine um zwei Achsen geneigte Leiste: ohne Drehfreigabe bleibt die Platte erhalten, mit Vierteldrehung liegt die Leiste in der Restfläche mit 3 mm Abstand. Speichern, Laden, Rückgängig und Wiederholen sind geprüft. Die Abnahme auf Windows 11 mit Hardwaregrafik bleibt offen.
+
 ## 0.28.0 · Auswahl auf der Platte anordnen
 
 Markierte Körper lassen sich einzeln in freie Bereiche einer teilbelegten Druckplatte setzen. Die Suche berücksichtigt gedrehte XY-Hüllboxen, Abstand und Profilsperrzonen. Alle Änderungen bilden einen Rückgängig-Schritt. Automatische Drehung und konturbasierte Verschachtelung bleiben offen.

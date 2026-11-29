@@ -1,4 +1,8 @@
-# 0.24.0 · Ausgewählte CAD-Körper als STEP exportieren
+# Versionshistorie
+
+## 0.29.0 · Vierteldrehung für schmale Restflächen
+
+Beim Anordnen der Auswahl oder der ganzen Platte kann das Studio ein Teil um 90° drehen, wenn es in seiner bisherigen Ausrichtung keinen Platz findet. Die Option ist beim Start ausgeschaltet. Neigung und CAD-Parameter bleiben erhalten. Die Suche verwendet XY-Hüllboxen und probiert bereits platzierte Teile nicht erneut in anderer Lage. Das Beispiel **Schmale-Restflaeche.r3dp** und das eingebettete Hilfekapitel **Druckplatte belegen** zeigen die Bedienung.
 
 ## 0.28.0 · Auswahl auf der Platte anordnen
 
