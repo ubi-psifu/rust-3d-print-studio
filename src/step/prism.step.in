@@ -1,0 +1,27 @@
+#{id}001 = APPLICATION_PROTOCOL_DEFINITION('international standard',
+  'automotive_design',2000,#{id}002);
+#{id}002 = APPLICATION_CONTEXT(
+  'core data for automotive mechanical design processes');
+#{id}003 = SHAPE_DEFINITION_REPRESENTATION(#{id}004,#{id}010);
+#{id}004 = PRODUCT_DEFINITION_SHAPE('','',#{id}005);
+#{id}005 = PRODUCT_DEFINITION('design','',#{id}006,#{id}009);
+#{id}006 = PRODUCT_DEFINITION_FORMATION('','',#{id}007);
+#{id}007 = PRODUCT('{id}','{product}','',(#{id}008));
+#{id}008 = PRODUCT_CONTEXT('',#{id}002,'mechanical');
+#{id}009 = PRODUCT_DEFINITION_CONTEXT('part definition',#{id}002,'design');
+#{id}010 = ADVANCED_BREP_SHAPE_REPRESENTATION('',(#{id}011,#{id}015),#{id}204);
+#{id}011 = AXIS2_PLACEMENT_3D('',#{id}012,#{id}013,#{id}014);
+#{id}012 = CARTESIAN_POINT('',(0.,0.,0.));
+#{id}013 = DIRECTION('',(0.,0.,1.));
+#{id}014 = DIRECTION('',(1.,0.,-0.));
+#{id}015 = MANIFOLD_SOLID_BREP('',#{shell});
+#{id}204 = ( GEOMETRIC_REPRESENTATION_CONTEXT(3)
+GLOBAL_UNCERTAINTY_ASSIGNED_CONTEXT((#{id}208)) GLOBAL_UNIT_ASSIGNED_CONTEXT
+((#{id}205,#{id}206,#{id}207)) REPRESENTATION_CONTEXT('Context',
+  '3D Context with UNIT and UNCERTAINTY') );
+#{id}205 = ( LENGTH_UNIT() NAMED_UNIT(*) SI_UNIT(.MILLI.,.METRE.) );
+#{id}206 = ( NAMED_UNIT(*) PLANE_ANGLE_UNIT() SI_UNIT($,.RADIAN.) );
+#{id}207 = ( NAMED_UNIT(*) SI_UNIT($,.STERADIAN.) SOLID_ANGLE_UNIT() );
+#{id}208 = UNCERTAINTY_MEASURE_WITH_UNIT(LENGTH_MEASURE(1.E-07),#{id}205,
+  'distance_accuracy_value','confusion accuracy');
+#{id}209 = PRODUCT_RELATED_PRODUCT_CATEGORY('part',$,(#{id}007));

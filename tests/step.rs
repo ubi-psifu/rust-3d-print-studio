@@ -116,3 +116,52 @@ fn plain_box_exports_six_planes_and_no_inner_loop() {
     assert_eq!(step.matches("VERTEX_POINT(").count(), 8);
     assert!(!step.contains("CYLINDRICAL_SURFACE"));
 }
+
+#[test]
+fn sketch_prism_keeps_shared_edges_on_a_mixed_plate() {
+    use rust_3d_print_studio::cad::{sketch::Sketch, Feature};
+    let mut project = load(Path::new("examples/modelle/Winkelprofil.r3dp")).unwrap();
+    let mut part = project.objects[0].clone();
+    part.feature = Some(Feature::SketchExtrude {
+        sketch: Sketch::default(),
+        height: -6.,
+        end_scale: 1.,
+        steps: 12,
+    });
+    part.rebuild().unwrap();
+    project.objects.push(part);
+    project
+        .objects
+        .push(Object::new(Shape::Box, glam::DVec3::ZERO));
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("Platte.step");
+    save(&path, &project, Output::StepCylinder, false).unwrap();
+    let text = std::fs::read_to_string(path).unwrap();
+    assert_eq!(text.matches("MANIFOLD_SOLID_BREP").count(), 3);
+    assert_eq!(text.matches("ADVANCED_FACE(").count(), 8 + 6 + 6);
+    assert_eq!(text.matches("EDGE_CURVE(").count(), 18 + 12 + 12);
+    let mut ids = std::collections::HashSet::new();
+    for line in text.lines().filter(|line| line.starts_with('#')) {
+        assert!(ids.insert(line.split_once(" = ").unwrap().0));
+    }
+}
+
+#[test]
+fn scaled_prism_leaves_existing_step_file_intact() {
+    use rust_3d_print_studio::cad::Feature;
+    let mut project = load(Path::new("examples/modelle/Winkelprofil.r3dp")).unwrap();
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("Prisma.step");
+    save(&path, &project, Output::StepCylinder, false).unwrap();
+    let before = std::fs::read(&path).unwrap();
+    let Some(Feature::Extrude { end_scale, .. }) = &mut project.objects[0].feature else {
+        panic!()
+    };
+    *end_scale = 1.25;
+    project.objects[0].rebuild().unwrap();
+    assert!(save(&path, &project, Output::StepCylinder, true)
+        .unwrap_err()
+        .to_string()
+        .contains("Endskalierung"));
+    assert_eq!(std::fs::read(path).unwrap(), before);
+}

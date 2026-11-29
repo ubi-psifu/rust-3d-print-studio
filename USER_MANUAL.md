@@ -4,6 +4,8 @@ Unter Windows kannst du nach der Installation ein Projekt im Explorer mit der re
 
 ## CAD-Körper als STEP exportieren
 
+Öffne **examples/modelle/Winkelprofil.r3dp**. Über **Datei → CAD-Körper als STEP exportieren …** kannst du das L-Profil mit seiner Lage auf der Druckplatte ausgeben. Bearbeite die Eckpunkte oder den Richtungsvektor im Feature-Baum und exportiere erneut. Auch geschlossene Skizzen aus Linien sind geeignet. Verwende eine einfache ebene Kontur ohne Löcher und die Endskalierung 1. Kurvensegmente und verjüngte Extrusionen sind im STEP-Export offen.
+
 Öffne **examples/modelle/Referenzquader.r3dp** und wähle **Datei → CAD-Körper als STEP exportieren …**. Breite, Tiefe, Höhe und räumliche Lage bleiben erhalten. Du kannst einen einzelnen Quader, eine Auswahl oder die ganze Platte exportieren.
 
 Öffne **examples/modelle/STEP-Auswahl.r3dp**. Klicke im Objektbaum auf das Rohr und mit **Umschalt + Klick** auf den Bohrquader. Wähle **Datei → CAD-Körper als STEP exportieren … → Nur Auswahl (2 Objekte)**. Gib einen Pfad mit der Endung **.step** oder **.stp** an und bestätige. Die exportierten Körper behalten ihre Namen und Plattenkoordinaten. Der unmarkierte Kegel bleibt im Projekt. **Gesamte Platte** ist beim Öffnen des Dialogs voreingestellt.
@@ -16,7 +18,7 @@ Unter Windows kannst du nach der Installation ein Projekt im Explorer mit der re
 
 Wähle **Datei → CAD-Körper als STEP exportieren …** und gib einen lokalen Pfad mit der Endung **.step** oder **.stp** an. Die Datei enthält Außenmantel, Innenmantel und zwei ringförmige Stirnflächen. Position und Drehung auf der Platte werden übernommen. Für einen Vollzylinder verwende **Referenzzylinder.r3dp**.
 
-Unterstützt werden unbearbeitete Kreiszylinder, gerade konzentrische Rohre, Vollquader und Bohrquader. Bei einem ungeeigneten Objekt nennt das Studio dessen Nummer und Namen. Eine bestehende Zieldatei bleibt dann erhalten. Der allgemeine STEP-Import ist offen.
+Unterstützt werden unbearbeitete Kreiszylinder, gerade konzentrische Rohre, Vollquader, Bohrquader und gerade Polygonextrusionen. Bei einem ungeeigneten Objekt nennt das Studio dessen Nummer und Namen. Eine bestehende Zieldatei bleibt dann erhalten. Der allgemeine STEP-Import ist offen.
 
 ## Schalenvorschau
 
@@ -163,7 +165,7 @@ Im Menü **Datei** den Befehl wählen und einen vollständigen Dateipfad samt En
 | ASCII-STL | Dreiecksnetz | Netz in mm |
 | ASCII-PLY 1.0 | XYZ und indizierte Polygonflächen eines geschlossenen Netzes | Eine indizierte Dreiecksgeometrie in mm |
 | SVG | Geschlossene Konturen als Relief | Schichtzeichnungen |
-| STEP/STP | Offen | Kreiszylinder, gerades Rohr, Vollquader oder Bohrquader |
+| STEP/STP | Offen | Kreiszylinder, gerades Rohr, Vollquader, Bohrquader oder gerade Polygonextrusion |
 | Binäres PLY, GLTF/GLB, G-Code | Offen | Offen |
 
 „Offen“ bezeichnet eine ausstehende Funktion. Netzexport überträgt Geometrie. Zum späteren Ändern der Konstruktionsparameter zusätzlich das R3DP-Projekt speichern. Ein Standard-3MF aus dem Studio enthält keine Bambu-Druckaufträge. In Bambu Studio die Datei manuell öffnen und die aktuellen Maschinen-, Prozess- und Filamentprofile prüfen.

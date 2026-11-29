@@ -1,5 +1,9 @@
 # 0.24.0 · Ausgewählte CAD-Körper als STEP exportieren
 
+## 0.26.0 · Geschlossene Polygonprofile als STEP
+
+Extrusionen und gelöste Linienskizzen mit konstantem Querschnitt erhalten gemeinsame Kanten und ebene CAD-Flächen. Das geneigte L-Profil liegt als bearbeitbares Projekt und STEP-Beispiel bei. Allgemeine STEP-Eingabe, gekrümmte Konturen und Endskalierung ungleich 1 stehen aus.
+
 ## 0.25.0 · Vollquader als STEP
 
 Quader exportieren sechs ebene Außenflächen. Das geneigte Referenzmodell misst 24 × 16 × 19 mm. Allgemeine Profilextrusionen und STEP-Import sind offen.
