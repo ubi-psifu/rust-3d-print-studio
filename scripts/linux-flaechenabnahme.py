@@ -158,32 +158,10 @@ def check_partial_plate():
                 "getwindowgeometry", "--shell", window).decode().splitlines())
             w, h = int(geometry["WIDTH"]), int(geometry["HEIGHT"])
             time.sleep(1)
-            xdo("key", "ctrl+a")
-            time.sleep(0.3)
-            # Vier grüne Auswahlflächen im Objektbaum. Auch kurze Namen bleiben anklickbar.
-            left, top = int(.72*w), 25
-            width, height = w-left, min(250,h-top)
-            pixels = run("import", "-window", window, "-crop", f"{width}x{height}+{left}+{top}",
-                         "+repage", "-depth", "8", "rgb:-")
-            rows = []
-            for y in range(height):
-                green = []
-                for x in range(width):
-                    i = 3*(width*y+x)
-                    red, g, blue = pixels[i:i+3]
-                    if g > red+25 and g > blue+5 and blue > red+14:
-                        green.append(x)
-                if len(green) >= 10:
-                    if not rows or y != rows[-1][-1][0]+1:
-                        rows.append([])
-                    rows[-1].append((y, green[0]))
-            labels = [row for row in rows if len(row)>=8]
-            assert len(labels)>=4, f"Vier markierte Objektzeilen erwartet: {[(r[0],r[-1]) for r in rows]}"
+            button(window, "abstandhalter", w, h)
             xdo("keydown", "Shift_L")
             try:
-                for row in labels[:2]:
-                    y, x = row[len(row)//2]
-                    click(window, left+x+5, top+y)
+                button(window, "deckel", w, h)
             finally:
                 xdo("keyup", "Shift_L")
             # Der erste Anordnen-Knopf in der linken Werkzeugleiste betrifft die Auswahl.
@@ -209,7 +187,7 @@ def check_partial_plate():
                 raise AssertionError("Plattenprojekt wurde nicht gespeichert")
             before = [o["position"] for o in original]
             after = saved_positions()
-            assert after[:2] == before[:2] and all(abs(z) < 1e-7 for _, _, z in after[2:])
+            assert after[:2] == before[:2] and all(abs(z) < 1e-7 for _, _, z in after[2:]), (before, after)
             xdo("key", "ctrl+z")
             time.sleep(.4)
             assert saved_positions() == before

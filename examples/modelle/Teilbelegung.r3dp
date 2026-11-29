@@ -84,7 +84,7 @@
       ]
     },
     {
-      "name": "Einsatz A",
+      "name": "Abstandhalter",
       "shape": "Box",
       "size": [
         58,
@@ -109,7 +109,7 @@
       ]
     },
     {
-      "name": "Einsatz B",
+      "name": "Deckel",
       "shape": "Box",
       "size": [
         48,
